@@ -65,6 +65,13 @@ def build_results(prices: pd.Series, cfg: Config, synthetic: bool = False,
     rs = m.rolling_sharpe(net, cfg.sharpe_window, cfg.trading_days, cfg.risk_free_rate)
     var, cvar = m.hist_var_cvar(net, cfg.var_window, cfg.var_level)
 
+    # Buy and hold of the same ticker on the same days, with no costs charged.
+    hold = df["asset_ret"]
+    benchmark = {name: segment_stats(hold[seg == name], cfg, rf_daily) for name in SEGMENTS}
+    for name in SEGMENTS:
+        part = hold[seg == name]
+        benchmark[name]["total_return"] = _r(m.equity_curve(part).iloc[-1] - 1.0) if len(part) else None
+
     paper_net = net[seg == "paper"]
     segments = {}
     for name in SEGMENTS:
@@ -107,10 +114,12 @@ def build_results(prices: pd.Series, cfg: Config, synthetic: bool = False,
             "decay": decay,
         },
         "segments": segments,
+        "benchmark": {"name": f"{cfg.ticker} buy and hold", "segments": benchmark},
         "series": {
             "dates": [d.strftime("%Y-%m-%d") for d in df.index],
             "segment": seg.tolist(),
             "cum_return": [_r(v - 1.0) for v in eq],
+            "benchmark_cum_return": [_r(v - 1.0) for v in m.equity_curve(hold)],
             "drawdown": [_r(v) for v in dd],
             "rolling_sharpe": [_r(v) for v in rs],
             "stop_active": [int(v) for v in df["stop_active"]],

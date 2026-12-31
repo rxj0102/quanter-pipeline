@@ -54,7 +54,8 @@ Status is `within_range`, `review`, `flat` (no positions during the whole window
 - `meta`: generated_at, last_data_date, synthetic flag, assumptions (the full config)
 - `summary`: rolling_sharpe (63 days), max_drawdown_all, max_drawdown_paper, var_95_1d and cvar_95_1d (positive numbers are losses), regime, paper_days, drawdown_stop (threshold, cooldown, active, current_drawdown, trigger_count, days_stopped), decay (status, current_sharpe, lower_bound, percentile, flags and the drawdown comparison)
 - `segments`: days, ann_return, ann_vol, sharpe, sharpe_excess, max_drawdown, start and end for in_sample, out_of_sample and paper
-- `series`: parallel arrays of dates, segment, cum_return, drawdown, rolling_sharpe, stop_active (1 on days the stop forced the position to zero)
+- `benchmark`: buy and hold of the same ticker on the same days, without costs, with the same statistics per segment plus total_return
+- `series`: parallel arrays of dates, segment, cum_return, benchmark_cum_return, drawdown, rolling_sharpe, stop_active (1 on days the stop forced the position to zero)
 
 ## Known limits
 
