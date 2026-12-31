@@ -90,3 +90,6 @@ The test suite (20 tests) finishes in about 14 seconds on the machine above, inc
 
 Citation metadata is in `CITATION.cff`. GitHub turns it into a Cite this repository button on the repo page.
 
+## Crypto paper strategy
+
+`quanter/crypto_paper.py` trades the version that [studies/max_return](studies/max_return) had selected in October 2026, on paper, from 2027-01-01. A separate daily job adds the days that have closed to `site_data/crypto_log.csv` and never edits earlier rows. It is a test of whether a very high past return repeats, not a recommendation.

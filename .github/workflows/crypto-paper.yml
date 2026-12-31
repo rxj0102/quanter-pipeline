@@ -1,0 +1,43 @@
+name: crypto-paper
+
+on:
+  schedule:
+    # 01:20 UTC every day, after the UTC day has closed
+    - cron: "20 1 * * *"
+  push:
+    branches: [main]
+    paths: ["quanter/crypto_paper.py", ".github/workflows/crypto-paper.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency: crypto-paper
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q tests/test_crypto_paper.py
+      - name: Check that live prices can be read
+        run: python -c "from quanter.crypto_paper import fetch; assert len(fetch('BTCUSDT')[1]) == 140"
+      - run: python -m quanter.crypto_paper
+      - name: Commit the new days
+        run: |
+          git config user.name "quanter-bot"
+          git config user.email "quanter-bot@users.noreply.github.com"
+          git add site_data/crypto_paper.json
+          if [ -f site_data/crypto_log.csv ]; then git add site_data/crypto_log.csv; fi
+          if git diff --cached --quiet; then
+            echo "No new days"
+          else
+            git commit -m "Crypto paper log $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi
