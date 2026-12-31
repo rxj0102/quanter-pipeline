@@ -244,3 +244,16 @@ def test_sharpe_excess_is_nan_for_a_flat_strategy():
     flat = pd.Series(0.0, index=idx)
     rf = pd.Series(np.linspace(0.0001, 0.00011, 10), index=idx)
     assert np.isnan(m.sharpe_excess(flat, rf))
+
+
+def test_benchmark_is_buy_and_hold_on_the_same_days():
+    prices = synthetic_prices()
+    res = build_results(prices, CFG, synthetic=True)
+    dates = pd.to_datetime(res["series"]["dates"])
+    before = prices.index[prices.index.get_loc(dates[0]) - 1]
+    expected = prices.loc[dates[-1]] / prices.loc[before] - 1
+    assert abs(res["series"]["benchmark_cum_return"][-1] - expected) < 1e-5
+    seg = res["benchmark"]["segments"]
+    assert {k: v["days"] for k, v in seg.items()} == {k: v["days"] for k, v in res["segments"].items()}
+    growth = np.prod([1 + v["total_return"] for v in seg.values()])
+    assert abs(growth - 1 - expected) < 1e-4
