@@ -219,6 +219,9 @@ def main():
         r = c[name]["series"]
         later[name] = {k: float(np.prod(1 + r[d >= k])) for k in ("2021-04-01", "2022-01-01")}
     c["added_later_multiple_since"] = later
+    g = np.cumprod(1 + c["return"]["series"])
+    k = int(np.argmax(g))
+    c["added_later_peak"] = dict(date=str(d[k].date()), multiple=float(g[k]), since=float(g[-1] / g[k] - 1), end_2021=float(g[d < "2022-01-01"][-1]))
     mid = len(px) // 2
     curve = {}
     for name, c in (("S&P 500", "SPY"), ("NASDAQ 100", "QQQ")):
